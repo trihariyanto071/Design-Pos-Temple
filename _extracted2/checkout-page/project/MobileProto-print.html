@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mobile prototype — print</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:       #14201A;
+      --ink-2:     #3F4D44;
+      --ink-3:     #6B7B71;
+      --ink-4:     #9AA8A0;
+      --line:      #E4E0D5;
+      --line-2:    #D5D0C2;
+      --surface:   #F7F4ED;
+      --surface-2: #FBF9F2;
+      --card:      #FFFFFF;
+      --primary:        #2D7A4F;
+      --primary-deep:   #1F5D3A;
+      --primary-soft:   #E5F0E9;
+      --accent:    #C9923D;
+      --accent-soft: #F7EBD2;
+      --danger:    #B73A2E;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Manrope","Noto Sans SC",ui-sans-serif,system-ui,sans-serif;
+      background: #f0eee9;
+      color: var(--ink);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .num, .money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      background: linear-gradient(180deg, #f5efe1 0%, #ece7d8 100%);
+      break-after: page;
+      page-break-after: always;
+    }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    .page-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--primary-deep);
+    }
+    .page-step {
+      font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-top: -8px;
+    }
+    .page-caption {
+      font-size: 12px; color: var(--ink-3); font-weight: 600; max-width: 460px; text-align: center;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { background: #f0eee9; }
+      .page {
+        min-height: auto;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+      }
+      [data-mscreen] *::-webkit-scrollbar { display: none; }
+    }
+    [data-mscreen] *::-webkit-scrollbar { display: none; }
+    [data-mscreen] * { scrollbar-width: none; }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="mobile-screens.jsx"></script>
+
+  <script type="text/babel">
+    const FLOW = [
+      { id: '01 · Shop',                comp: 'ScreenShop',      dark: false, caption: 'Bilingual catalog with category strip and persistent cart bar.' },
+      { id: '02 · Cart',                comp: 'ScreenCart',      dark: false, caption: 'Inline dedication entry on items that need it. Quantity steppers reachable in one tap.' },
+      { id: '03 · Choose payment',      comp: 'ScreenPayMethod', dark: false, caption: 'PayNow recommended by default. Cash hands off to the till; card uses the connected reader.' },
+      { id: '04 · PayNow QR',           comp: 'ScreenPayNow',    dark: true,  caption: 'Full-screen scan target with auto-detection. Tap to switch payment method or cancel.' },
+      { id: '05 · Receipt',             comp: 'ScreenSuccess',   dark: false, caption: 'Confirmation with order number, dedication recap, and digital-receipt sharing options.' },
+    ];
+
+    function PrintAll() {
+      return (
+        <>
+          {FLOW.map(s => {
+            const Screen = window.MobileScreens[s.comp];
+            return (
+              <section key={s.id} className="page">
+                <div className="page-title">Devotee mobile flow</div>
+                <div className="page-step">{s.id}</div>
+                <IOSDevice width={390} height={844} dark={s.dark}>
+                  <div data-mscreen style={{ height: '100%' }}>
+                    <Screen />
+                  </div>
+                </IOSDevice>
+                <div className="page-caption">{s.caption}</div>
+              </section>
+            );
+          })}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<PrintAll />);
+
+    // Auto-print after fonts + JSX are ready
+    (async () => {
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      // Wait for React to commit + layout to settle
+      await new Promise(r => setTimeout(r, 800));
+      window.print();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>v2 — Tablet & Mobile (print)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "Manrope","Noto Sans SC",ui-sans-serif,system-ui,sans-serif;
+      background: linear-gradient(180deg, #f5efe1, #ece7d8);
+      color: #14201A;
+      padding: 56px 32px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: .14em;
+      text-transform: uppercase; color: #1F5D3A;
+    }
+    h1 {
+      font-size: 42px; letter-spacing: -.025em; margin: 6px 0 8px;
+      font-weight: 800;
+    }
+    .lede { font-size: 16px; color: #3F4D44; max-width: 720px; line-height: 1.5; }
+    .grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+      margin-top: 36px;
+    }
+    .card {
+      background: #fff;
+      border: 1.5px solid #E4E0D5;
+      border-radius: 20px;
+      padding: 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      text-decoration: none; color: inherit;
+      break-inside: avoid;
+    }
+    .card-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: #6B7B71;
+    }
+    .card-tag-dot { width: 8px; height: 8px; border-radius: 50%; background: #2D7A4F; }
+    .card-t { font-size: 26px; font-weight: 800; letter-spacing: -.015em; }
+    .card-s { font-size: 14px; color: #3F4D44; line-height: 1.5; }
+    .card-mock {
+      margin-top: 8px;
+      border-radius: 14px; overflow: hidden;
+      border: 1.5px solid #E4E0D5;
+      aspect-ratio: 16 / 10;
+      background: #FBF9F2;
+      position: relative;
+    }
+    .card-mock-mobile { aspect-ratio: 16 / 12; }
+    .mock-tablet, .mock-mobile {
+      position: absolute; inset: 12px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(0,0,0,.04);
+    }
+    .mock-tablet-bar {
+      height: 22%;
+      background: linear-gradient(180deg, #fff, #F7F4ED);
+      border-bottom: 1px solid #E4E0D5;
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 12px;
+    }
+    .mock-pill { height: 8px; border-radius: 4px; background: #E4E0D5; }
+    .mock-pill-on { background: #14201A; }
+    .mock-tablet-body { flex: 1; display: grid; grid-template-columns: 1fr 30%; }
+    .mock-tablet-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 8px;
+    }
+    .mock-tablet-tile { background: #FBF9F2; border: 1px solid #E4E0D5; border-radius: 4px; }
+    .mock-tablet-tile-on { background: #E5F0E9; border-color: #2D7A4F; }
+    .mock-tablet-cart {
+      border-left: 1px solid #E4E0D5;
+      padding: 8px;
+      display: flex; flex-direction: column; gap: 4px;
+      background: #fff;
+    }
+    .mock-tablet-cart-row { height: 8px; border-radius: 3px; background: #F7F4ED; }
+    .mock-tablet-cart-cta { margin-top: auto; height: 18px; border-radius: 5px; background: #2D7A4F; }
+    .mock-mobile-frame {
+      position: absolute; left: 50%; top: 14px; bottom: 14px;
+      transform: translateX(-50%);
+      width: 130px;
+      background: #fff;
+      border-radius: 18px;
+      border: 4px solid #14201A;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .mock-mobile-status { height: 10px; background: #14201A; }
+    .mock-mobile-body { flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px; background: #F7F4ED; }
+    .mock-mobile-search { height: 14px; border-radius: 6px; background: #fff; border: 1px solid #E4E0D5; }
+    .mock-mobile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .mock-mobile-tile { aspect-ratio: 1; background: #fff; border: 1px solid #E4E0D5; border-radius: 5px; }
+    .mock-mobile-tile-on { background: #E5F0E9; border-color: #2D7A4F; }
+    .mock-mobile-row { height: 12px; border-radius: 4px; background: #fff; border: 1px solid #E4E0D5; }
+    .card-meta {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 4px;
+    }
+    .card-meta-pill {
+      font-size: 11px; font-weight: 700;
+      padding: 4px 9px;
+      background: #F7F4ED;
+      border: 1px solid #E4E0D5;
+      border-radius: 999px;
+      color: #3F4D44;
+    }
+    .card-cta {
+      margin-top: auto;
+      display: inline-flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: #14201A; color: #fff;
+      border-radius: 12px;
+      font-weight: 800; font-size: 14px;
+    }
+    .notebox {
+      margin-top: 28px;
+      padding: 18px 22px;
+      background: #FFF6E0;
+      border: 1.5px solid #F0DFB0;
+      border-radius: 16px;
+      font-size: 13px; color: #5A3F0F; font-weight: 600;
+      line-height: 1.6;
+      break-inside: avoid;
+    }
+    .notebox b { font-weight: 800; }
+    .notebox ul { margin: 6px 0 0 18px; padding: 0; }
+    .notebox li { margin: 2px 0; }
+
+    @page { size: A4 portrait; margin: 0.5cm; }
+    @media print {
+      body { padding: 24px 18px; background: #fff; }
+      .wrap { max-width: 100%; }
+      .grid { gap: 14px; }
+      .card { padding: 18px; }
+      h1 { font-size: 30px; }
+      .card-t { font-size: 20px; }
+      .card-mock { aspect-ratio: 16 / 9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Meeting-notes revision · v2</div>
+    <h1>Tablet & mobile checkout</h1>
+    <p class="lede">Two surfaces, one model. The tablet is the officer's POS at the counter. The mobile is the devotee's self-service app — public browsing, sign-in only at checkout.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-tag"><span class="card-tag-dot"></span>Tablet · officer</div>
+        <div class="card-t">Officer POS at the counter</div>
+        <div class="card-s">Hierarchy → Group / Category / Sub-category. UOM &amp; Dedication in an accordion (defaults preset). Event tag with one-tap clear. Item-level remarks &amp; date range. Draft / On Hold / Cancelled order states with a Retrieve drawer.</div>
+        <div class="card-mock">
+          <div class="mock-tablet">
+            <div class="mock-tablet-bar">
+              <div class="mock-pill mock-pill-on" style="width: 26px;"></div>
+              <div class="mock-pill" style="width: 36px;"></div>
+              <div class="mock-pill" style="width: 30px;"></div>
+              <div class="mock-pill" style="width: 40px;"></div>
+              <div class="mock-pill" style="width: 28px; margin-left: auto;"></div>
+            </div>
+            <div class="mock-tablet-body">
+              <div class="mock-tablet-grid">
+                <div class="mock-tablet-tile mock-tablet-tile-on"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile mock-tablet-tile-on"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile"></div>
+                <div class="mock-tablet-tile"></div>
+              </div>
+              <div class="mock-tablet-cart">
+                <div class="mock-tablet-cart-row"></div>
+                <div class="mock-tablet-cart-row"></div>
+                <div class="mock-tablet-cart-row" style="width: 70%;"></div>
+                <div class="mock-tablet-cart-cta"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-meta-pill">Hierarchy + breadcrumb</span>
+          <span class="card-meta-pill">Event tag</span>
+          <span class="card-meta-pill">UOM/Dedication accordion</span>
+          <span class="card-meta-pill">Draft · Hold · Cancelled</span>
+          <span class="card-meta-pill">Item dates &amp; remarks</span>
+          <span class="card-meta-pill">Retrieve drafts</span>
+        </div>
+        <div class="card-cta">Tablet POS — TabletV2.html<span>→</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-tag"><span class="card-tag-dot" style="background:#C9923D"></span>Mobile · devotee</div>
+        <div class="card-t">Devotee self-service</div>
+        <div class="card-s">Browse without login. Hierarchy drilldown adapted for thumb. Product detail surfaces price, UOM &amp; Dedication options publicly. Sign-in (or guest checkout) gate appears only at the cart's "Checkout" step.</div>
+        <div class="card-mock card-mock-mobile">
+          <div class="mock-mobile-frame">
+            <div class="mock-mobile-status"></div>
+            <div class="mock-mobile-body">
+              <div class="mock-mobile-search"></div>
+              <div class="mock-mobile-grid">
+                <div class="mock-mobile-tile mock-mobile-tile-on"></div>
+                <div class="mock-mobile-tile"></div>
+                <div class="mock-mobile-tile"></div>
+                <div class="mock-mobile-tile"></div>
+              </div>
+              <div class="mock-mobile-row"></div>
+              <div class="mock-mobile-row"></div>
+              <div class="mock-mobile-row" style="width: 70%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-meta-pill">Public browsing</span>
+          <span class="card-meta-pill">Hierarchy drilldown</span>
+          <span class="card-meta-pill">Public price</span>
+          <span class="card-meta-pill">Login gate at checkout</span>
+          <span class="card-meta-pill">PayNow / Card / Counter</span>
+        </div>
+        <div class="card-cta">Mobile app — MobileV2.html<span>→</span></div>
+      </div>
+    </div>
+
+    <div class="notebox">
+      <b>Implements all meeting notes</b>
+      <ul>
+        <li>First-tab filter is now <b>Group → Category → Sub-category → UOM → Dedication → Product</b>, with a clickable breadcrumb.</li>
+        <li>Events are <b>not</b> in the product structure — they're a transaction-level tag with a default and a "Clear" button.</li>
+        <li>UOM &amp; Dedication live in an accordion; <b>Annual</b> defaults for UOM and <b>Single</b> for Dedication. Most-used badges call out alternates.</li>
+        <li>Order is <b>Draft</b> by default; becomes <b>On Hold</b> only when the officer taps Hold; becomes <b>Cancelled</b> only when the officer taps Cancel. <b>Retrieve</b> opens a Drafts/On-Hold list (editable) — Cancelled orders are read-only.</li>
+        <li>Remarks captured at <b>order level</b> and <b>item level</b>; <b>start &amp; end dates</b> per item.</li>
+        <li>Mobile lets devotees <b>check prices without login</b>; sign-in is required only at the checkout button.</li>
+        <li>Bigger fonts, bilingual on every label, larger tap targets across the board.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (async () => {
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      await new Promise(r => setTimeout(r, 600));
+      window.print();
+    })();
+  </script>
+</body>
+</html>

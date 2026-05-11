@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"/e/Project Individual/Design Pos Temple/_extracted\")",
+      "Bash(cp \"C:/Users/dhefl/.claude/projects/E--Project-Individual-Design-Pos-Temple/29ad968b-11c2-4465-b3d7-98db2a0f3dd7/tool-results/webfetch-1778472665416-wtfvs2.bin\" ./design.gz)",
+      "Bash(gunzip -f design.gz)",
+      "Bash(mv design *)",
+      "Bash(tar -tf design.tar)",
+      "Bash(tar -xf design.tar)",
+      "Read(//e/e/Project Individual/Design Pos Temple/_extracted/**)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npx vite *)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(netstat -ano)",
+      "Bash(tasklist /FI \"PID eq 4584\")",
+      "PowerShell(Get-Process -Id 4584 -ErrorAction SilentlyContinue)",
+      "Bash(mkdir -p \"/e/Project Individual/Design Pos Temple/_extracted2\")",
+      "Bash(cp \"C:/Users/dhefl/.claude/projects/E--Project-Individual-Design-Pos-Temple/29ad968b-11c2-4465-b3d7-98db2a0f3dd7/tool-results/webfetch-1778473318054-6glk1h.bin\" \"/e/Project Individual/Design Pos Temple/_extracted2/payment.tar.gz\")",
+      "Bash(gunzip -f payment.tar.gz)",
+      "Bash(tar -tf payment.tar)",
+      "Bash(tar -xf payment.tar)"
+    ]
+  }
+}

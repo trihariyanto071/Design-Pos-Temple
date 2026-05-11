@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Temple POS — Print export</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#14201A; --ink-2:#3F4D44; --ink-3:#6B7B71; --ink-4:#9AA8A0;
+      --line:#E4E0D5; --line-2:#D5D0C2;
+      --surface:#F7F4ED; --surface-2:#FBF9F2; --card:#FFFFFF;
+      --primary:#2D7A4F; --primary-deep:#1F5D3A; --primary-soft:#E5F0E9;
+      --accent:#C9923D; --accent-soft:#F7EBD2; --danger:#B73A2E; --warn:#C77A1E;
+      --radius-sm:8px; --radius:14px; --radius-lg:20px;
+      --shadow-sm:0 1px 0 rgba(20,32,26,.04),0 1px 2px rgba(20,32,26,.05);
+      --shadow:0 4px 16px -4px rgba(20,32,26,.10),0 1px 2px rgba(20,32,26,.05);
+      --shadow-lg:0 24px 60px -16px rgba(20,32,26,.25),0 6px 14px -6px rgba(20,32,26,.10);
+      --font-ui:1;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    html, body { margin:0; padding:0; background:#E4E0D5;
+      font-family:"Manrope","Noto Sans SC",ui-sans-serif,system-ui,sans-serif;
+      color:var(--ink); -webkit-font-smoothing:antialiased; }
+    button { font-family: inherit; font-size: inherit; color: inherit; cursor: default; }
+    input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    .num,.money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .scroll::-webkit-scrollbar { display: none; }
+    .focus-ring:focus { outline: none; }
+
+    @keyframes pop-in   { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes slide-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes flash    { 0% { background: var(--primary-soft); } 100% { background: transparent; } }
+    @keyframes ring     { 0% {} 100% {} }
+
+    .page {
+      width: 1600px; height: 1000px;
+      background: var(--surface);
+      box-shadow: 0 6px 24px rgba(20,32,26,.18);
+      margin: 24px auto;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .page-tag {
+      position: absolute; top: 14px; left: 14px; z-index: 10;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--ink); color: #fff;
+      font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .page-cap {
+      position: absolute; bottom: 14px; right: 18px; z-index: 10;
+      font-size: 11px; color: var(--ink-3); font-weight: 600;
+    }
+    /* Disable interactive pointer effects */
+    .page button, .page a, .page input { pointer-events: none; }
+
+    @page { size: 1700px 1080px; margin: 0; }
+    @media print {
+      html, body { background: #fff; }
+      .page {
+        margin: 0; box-shadow: none;
+        width: 1700px; height: 1080px;
+        page-break-after: always; break-after: page;
+      }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="data.jsx"></script>
+  <script type="text/babel" src="components.jsx"></script>
+  <script type="text/babel" src="variation-classic.jsx"></script>
+  <script type="text/babel" src="variation-search.jsx"></script>
+  <script type="text/babel" src="variation-numpad.jsx"></script>
+  <script type="text/babel" src="variation-tile.jsx"></script>
+  <script type="text/babel" src="variation-festival.jsx"></script>
+  <script type="text/babel" src="flows.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Build a populated demo state so cart / payment / receipt look real
+    function makeDemoState() {
+      const pick = (sku, qty=1, dedicateTo) => {
+        const it = ITEMS.find(i => i.sku === sku);
+        return { ...it, qty, lineId: 'L'+sku+(dedicateTo||''), dedicateTo: dedicateTo || (it.dedication && it.dedication !== 'none' ? '' : null) };
+      };
+      const cart = [
+        pick('1LAMP0003', 1, 'Lim Wei Ming · 林伟明'),
+        pick('2BEAF0007', 2, 'Tan Family · 陈家'),
+        pick('3ITEM0003', 1),
+        pick('3ITEM0001', 2),
+      ];
+      const sub = cart.reduce((s,r)=>s+r.price*r.qty, 0);
+      const tax = Math.round(sub * 0.09 * 100) / 100;
+      const total = sub + tax;
+      return {
+        cart, held: HELD_ORDERS_FIXTURE,
+        totals: { sub, discount: 0, coupon: null, couponAmt: 0, tax, total },
+        customer: { name: 'Lim Wei Ming · 林伟明' },
+        orderId: 'INV-2840',
+      };
+    }
+
+    function noop() {}
+    const NoopActions = {
+      addItem: noop, setQty: noop, remove: noop, clearCart: noop,
+      openDedication: noop, openDiscount: noop, openCoupon: noop, openSplit: noop,
+      gotoHeld: noop, openShortcuts: noop, checkout: noop, hold: noop,
+    };
+
+    function Page({ tag, caption, children }) {
+      return (
+        <div className="page">
+          <div className="page-tag">{tag}</div>
+          {children}
+          {caption && <div className="page-cap">{caption}</div>}
+        </div>
+      );
+    }
+
+    // Wrap a variation with a left rail so it matches the live screen
+    function VariationFrame({ Comp, demo }) {
+      return (
+        <div style={{ display:'flex', height:'100%', width:'100%' }}>
+          <AppRail active="pos" heldCount={demo.held.length} />
+          <main style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, background:'var(--surface)' }}>
+            <Comp ui={{ showImages: true }} state={demo} actions={NoopActions} />
+          </main>
+        </div>
+      );
+    }
+
+    function PrintApp() {
+      const demo = useMemo(makeDemoState, []);
+      const completedOrder = {
+        ...demo, method: 'Cash', tendered: 720, change: 720 - demo.totals.total,
+      };
+      return (
+        <>
+          <Page tag="V1 · Classic"  caption="Refined version of current layout · 优化经典布局">
+            <VariationFrame Comp={VariationClassic} demo={demo} />
+          </Page>
+          <Page tag="V2 · Command"  caption="Search-first, type-to-find · 命令搜索">
+            <VariationFrame Comp={VariationSearch} demo={demo} />
+          </Page>
+          <Page tag="V3 · SKU Pad"  caption="Always-visible numpad, fastest by code · 编号键盘">
+            <VariationFrame Comp={VariationNumpad} demo={demo} />
+          </Page>
+          <Page tag="V4 · Tiles"    caption="Color-coded POS tiles, hyper-fast scanning · 色块网格">
+            <VariationFrame Comp={VariationTile} demo={demo} />
+          </Page>
+          <Page tag="V5 · Festival" caption="Today's ceremony pinned + quick add · 法会模式">
+            <VariationFrame Comp={VariationFestival} demo={demo} />
+          </Page>
+          {/* Flow snapshots */}
+          <Page tag="Flow · Dedication" caption="Per-item devotee binder · 信众资料">
+            <FlowDedicationStill demo={demo} />
+          </Page>
+          <Page tag="Flow · Payment"    caption="Cash tendered, change calculator · 现金付款">
+            <FlowPaymentStill demo={demo} />
+          </Page>
+          <Page tag="Flow · Receipt"    caption="Order complete, auto-clears · 订单完成">
+            <FlowReceiptStill order={completedOrder} />
+          </Page>
+          <Page tag="Flow · Held Orders" caption="Parked tickets · 挂单管理">
+            <FlowHeldStill demo={demo} />
+          </Page>
+        </>
+      );
+    }
+
+    // --- Static stand-ins for modal/full-screen flow states ---
+
+    function FlowDedicationStill({ demo }) {
+      const line = demo.cart.find(l => l.dedication && l.dedication !== 'none');
+      return (
+        <div style={{ position:'relative', width:'100%', height:'100%' }}>
+          <div style={{ position:'absolute', inset:0, opacity:.45, filter:'blur(.5px)' }}>
+            <VariationFrame Comp={VariationClassic} demo={demo} />
+          </div>
+          <div style={{ position:'absolute', inset:0, background:'rgba(20,32,26,.45)' }} />
+          <div style={{ position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)',
+            width: 540, background:'var(--card)', borderRadius:'var(--radius-lg)', boxShadow:'var(--shadow-lg)',
+            padding:'22px 24px 24px' }}>
+            <div style={{ fontWeight:800, fontSize:22, letterSpacing:'-.01em' }}>Dedication info <span style={{ fontWeight:600, color:'var(--ink-3)', fontSize:16 }}>· 信众资料</span></div>
+            <div style={{ fontSize:14, color:'var(--ink-3)', marginTop:4 }}>{line.zh} · {line.en} · <span className="mono">{line.sku}</span></div>
+            <div style={{ marginTop:18 }}>
+              <div style={{ fontSize:13, fontWeight:600, color:'var(--ink-2)', marginBottom:6 }}>Dedication type · 类型</div>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:6 }}>
+                {[['Single','单名',true],['Family','阖家',false],['Group','集体',false],['Other','其他',false]].map(([en,zh,a],i)=>(
+                  <div key={i} style={{ height:56, borderRadius:10, border:'1px solid '+(a?'var(--primary)':'var(--line)'),
+                    background:a?'var(--primary-soft)':'#fff', color:a?'var(--primary-deep)':'var(--ink)',
+                    fontWeight:700, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center' }}>
+                    <span style={{ fontSize:14 }}>{en}</span>
+                    <span style={{ fontSize:11, opacity:.7 }}>{zh}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{ marginTop:14 }}>
+              <div style={{ fontSize:13, fontWeight:600, color:'var(--ink-2)', marginBottom:6 }}>Devotee name · 信众姓名</div>
+              <div style={{ height:48, padding:'0 14px', borderRadius:10, border:'1px solid var(--primary)',
+                background:'#fff', display:'flex', alignItems:'center', fontSize:16, fontWeight:600 }}>
+                Lim Wei Ming · 林伟明<span style={{ width:2, height:20, background:'var(--primary)', marginLeft:2 }} />
+              </div>
+            </div>
+            <div style={{ marginTop:14, padding:'10px 12px', background:'var(--accent-soft)',
+              borderRadius:10, fontSize:12, color:'#5A3D0E', display:'flex', alignItems:'center', gap:8 }}>
+              <Icon name="user" size={14} /> Will be printed on the dedication tablet · 将印于牌位
+            </div>
+            <div style={{ display:'flex', gap:10, justifyContent:'flex-end', marginTop:18, paddingTop:14, borderTop:'1px solid var(--line)' }}>
+              <Btn kind="ghost" size="md">Skip · 跳过</Btn>
+              <Btn kind="primary" size="md" icon="check">Save · 保存</Btn>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlowPaymentStill({ demo }) {
+      const tendered = 720;
+      const change = tendered - demo.totals.total;
+      return (
+        <div style={{ height:'100%', display:'flex', flexDirection:'column', background:'var(--surface)' }}>
+          <header style={{ padding:'14px 24px', borderBottom:'1px solid var(--line)',
+            display:'flex', alignItems:'center', justifyContent:'space-between', background:'var(--card)' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:14 }}>
+              <Btn icon="back" size="md">Back · 返回</Btn>
+              <div>
+                <div style={{ fontWeight:800, fontSize:18 }}>Payment · 付款</div>
+                <div style={{ fontSize:12, color:'var(--ink-3)' }}>{demo.cart.length} items · Order #{demo.orderId}</div>
+              </div>
+            </div>
+            <div style={{ textAlign:'right' }}>
+              <div style={{ fontSize:12, color:'var(--ink-3)' }}>Total due · 应付</div>
+              <div className="money" style={{ fontSize:30, fontWeight:800, letterSpacing:'-.02em' }}>{fmtMoney(demo.totals.total)}</div>
+            </div>
+          </header>
+          <div style={{ flex:1, display:'grid', gridTemplateColumns:'380px 1fr', minHeight:0 }}>
+            <aside style={{ padding:22, borderRight:'1px solid var(--line)', background:'var(--card)' }}>
+              <div style={{ fontSize:11, fontWeight:800, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--ink-3)', marginBottom:10 }}>Method · 付款方式</div>
+              <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+                {PAYMENT_METHODS.map((m,i)=>(
+                  <div key={m.id} style={{ padding:'14px 16px', borderRadius:14,
+                    border:'2px solid '+(i===0?'var(--primary)':'var(--line)'),
+                    background:i===0?'var(--primary-soft)':'#fff',
+                    display:'flex', alignItems:'center', gap:14 }}>
+                    <div style={{ width:44, height:44, borderRadius:10,
+                      background:i===0?'var(--primary)':'var(--surface)',
+                      color:i===0?'#fff':'var(--ink-2)',
+                      display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
+                      <Icon name={m.icon} size={22} />
+                    </div>
+                    <div style={{ flex:1 }}>
+                      <div style={{ fontWeight:800, fontSize:16 }}>{m.label} <span style={{ fontWeight:500, color:'var(--ink-3)', fontSize:14, marginLeft:4 }}>{m.zh}</span></div>
+                      <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{m.hint}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </aside>
+            <div style={{ padding:28, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:22 }}>
+              <div style={{ textAlign:'center' }}>
+                <div style={{ fontSize:13, color:'var(--ink-3)', fontWeight:600 }}>Tendered · 实收</div>
+                <div className="money" style={{ fontSize:64, fontWeight:800, letterSpacing:'-.03em', color:'var(--primary-deep)' }}>{fmtMoney(tendered)}</div>
+                <div style={{ marginTop:8, fontSize:14, color:'var(--ink-3)' }}>Change · 找零</div>
+                <div className="money" style={{ fontSize:28, fontWeight:800, color:'var(--accent)' }}>{fmtMoney(change)}</div>
+              </div>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 88px)', gap:8 }}>
+                {[1,2,3,4,5,6,7,8,9].map(n => <PadKey key={n}>{n}</PadKey>)}
+                <PadKey kind="warn">C</PadKey>
+                <PadKey>0</PadKey>
+                <PadKey>00</PadKey>
+              </div>
+              <Btn kind="primary" size="xl" icon="check">Confirm cash · 确认现金</Btn>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlowReceiptStill({ order }) {
+      return (
+        <div style={{ height:'100%', display:'grid', gridTemplateColumns:'1fr 1fr', background:'var(--surface)' }}>
+          <div style={{ padding:36, display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center', textAlign:'center', gap:18,
+            background:'linear-gradient(180deg, var(--card), var(--surface-2))' }}>
+            <div style={{ width:96, height:96, borderRadius:999, background:'var(--primary)', color:'#fff',
+              display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
+              <Icon name="check" size={52} stroke={3} />
+            </div>
+            <div>
+              <div style={{ fontSize:28, fontWeight:800, letterSpacing:'-.015em' }}>Order complete</div>
+              <div style={{ fontSize:18, color:'var(--ink-3)', marginTop:4 }}>订单完成 · {order.orderId}</div>
+            </div>
+            <div style={{ fontSize:13, color:'var(--ink-3)', maxWidth:320 }}>
+              Receipt printed and dedication tablet queued. Next customer please.<br/>收据已打印，下一位请。
+            </div>
+            <div style={{ display:'flex', gap:10, marginTop:14 }}>
+              <Btn kind="ghost" size="lg" icon="receipt">Reprint · 补印</Btn>
+              <Btn kind="primary" size="lg" iconRight="arrow">New order · 新订单 (F1)</Btn>
+            </div>
+          </div>
+          <div style={{ padding:36, display:'flex', alignItems:'center', justifyContent:'center' }}>
+            <div style={{
+              width:320, background:'#fff', padding:'22px 22px 28px',
+              fontFamily:"'JetBrains Mono', monospace", fontSize:12,
+              boxShadow:'var(--shadow-lg)',
+              backgroundImage:'repeating-linear-gradient(transparent 0 23px, var(--surface) 23px 24px)',
+            }}>
+              <div style={{ textAlign:'center', marginBottom:12, fontFamily:'Manrope, sans-serif' }}>
+                <div style={{ fontSize:11, fontWeight:800, letterSpacing:'.15em' }}>☸ TEMPLE</div>
+                <div style={{ fontSize:10, color:'var(--ink-3)' }}>Tax Receipt · 收据</div>
+              </div>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:8 }}>
+                <span>{order.orderId}</span><span>17:42 · 8 May</span>
+              </div>
+              <div style={{ borderTop:'1px dashed #000', paddingTop:8, marginBottom:8 }}>
+                {order.cart.map(l => (
+                  <div key={l.lineId} style={{ display:'flex', justifyContent:'space-between', padding:'2px 0' }}>
+                    <div style={{ flex:1, paddingRight:8 }}>
+                      {l.qty}× {l.en}
+                      {l.dedicateTo && <div style={{ fontSize:10, opacity:.7 }}>  ↳ {l.dedicateTo}</div>}
+                    </div>
+                    <span>{fmtMoney(l.price * l.qty)}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ borderTop:'1px dashed #000', paddingTop:8 }}>
+                <div style={{ display:'flex', justifyContent:'space-between' }}><span>Sub total</span><span>{fmtMoney(order.totals.sub)}</span></div>
+                <div style={{ display:'flex', justifyContent:'space-between' }}><span>GST 9%</span><span>{fmtMoney(order.totals.tax)}</span></div>
+                <div style={{ display:'flex', justifyContent:'space-between', fontWeight:800 }}><span>TOTAL</span><span>{fmtMoney(order.totals.total)}</span></div>
+                <div style={{ display:'flex', justifyContent:'space-between' }}><span>Paid · {order.method}</span><span>{fmtMoney(order.tendered)}</span></div>
+                <div style={{ display:'flex', justifyContent:'space-between' }}><span>Change</span><span>{fmtMoney(order.change)}</span></div>
+              </div>
+              <div style={{ marginTop:12, textAlign:'center', fontFamily:'Manrope, sans-serif', fontSize:10, color:'var(--ink-3)' }}>
+                南无阿弥陀佛 · Thank you for your offering
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlowHeldStill({ demo }) {
+      return (
+        <div style={{ position:'relative', width:'100%', height:'100%' }}>
+          <div style={{ position:'absolute', inset:0, opacity:.45, filter:'blur(.5px)' }}>
+            <VariationFrame Comp={VariationClassic} demo={demo} />
+          </div>
+          <div style={{ position:'absolute', inset:0, background:'rgba(20,32,26,.45)' }} />
+          <div style={{ position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)',
+            width:680, background:'var(--card)', borderRadius:'var(--radius-lg)', boxShadow:'var(--shadow-lg)',
+            padding:'22px 24px 22px' }}>
+            <div style={{ fontWeight:800, fontSize:22 }}>Held orders · 挂单</div>
+            <div style={{ fontSize:14, color:'var(--ink-3)', marginTop:4, marginBottom:18 }}>{demo.held.length} parked tickets</div>
+            <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+              {demo.held.map(h => (
+                <div key={h.id} style={{
+                  display:'grid', gridTemplateColumns:'auto 1fr auto auto', gap:14, alignItems:'center',
+                  padding:'12px 14px', borderRadius:12, border:'1px solid var(--line)', background:'#fff',
+                }}>
+                  <div style={{ width:40, height:40, borderRadius:10, background:'var(--accent-soft)', color:'#5A3D0E',
+                    display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
+                    <Icon name="pause" size={18} />
+                  </div>
+                  <div>
+                    <div style={{ fontWeight:700, fontSize:14 }}>{h.id} · <span style={{ fontWeight:500, color:'var(--ink-3)' }}>{h.devotee}</span></div>
+                    <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{h.items} items · held {h.when} · {h.whenZh}</div>
+                  </div>
+                  <div className="money" style={{ fontWeight:800, fontSize:16 }}>{fmtMoney(h.total)}</div>
+                  <div style={{ display:'flex', gap:6 }}>
+                    <Btn size="sm" kind="ghost" icon="trash">Discard</Btn>
+                    <Btn size="sm" kind="primary" iconRight="arrow">Resume</Btn>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<PrintApp />);
+
+    // Auto-print after fonts + babel transforms settle
+    (async () => {
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      } catch (e) {}
+      // Wait for layout to settle
+      await new Promise(r => setTimeout(r, 800));
+      window.print();
+    })();
+  </script>
+</body>
+</html>

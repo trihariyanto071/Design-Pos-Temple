@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Payment Details — 4 directions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:       #14201A;
+      --ink-2:     #3F4D44;
+      --ink-3:     #6B7B71;
+      --ink-4:     #9AA8A0;
+      --line:      #E4E0D5;
+      --line-2:    #D5D0C2;
+      --surface:   #F7F4ED;
+      --surface-2: #FBF9F2;
+      --card:      #FFFFFF;
+      --primary:        #2D7A4F;
+      --primary-deep:   #1F5D3A;
+      --primary-soft:   #E5F0E9;
+      --primary-ink:    #FFFFFF;
+      --accent:    #C9923D;
+      --accent-soft: #F7EBD2;
+      --danger:    #B73A2E;
+      --warn:      #C77A1E;
+      --radius-sm: 8px;
+      --radius:    14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 0 rgba(20,32,26,.04), 0 1px 2px rgba(20,32,26,.05);
+      --shadow:    0 4px 16px -4px rgba(20,32,26,.10), 0 1px 2px rgba(20,32,26,.05);
+      --shadow-lg: 0 24px 60px -16px rgba(20,32,26,.25), 0 6px 14px -6px rgba(20,32,26,.10);
+      --font-ui: 1;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body, #root { height: 100%; margin: 0; }
+    body {
+      font-family: "Manrope","Noto Sans SC",ui-sans-serif,system-ui,sans-serif;
+      background: #f0eee9;
+      color: var(--ink);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; font-size: inherit; color: inherit; }
+    input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    .num, .money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .focus-ring:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .btn-press:active { transform: translateY(1px); }
+    button, .clickable { touch-action: manipulation; }
+    @keyframes pop-in   { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes slide-up { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes ring     { 0% { box-shadow: 0 0 0 0 rgba(45,122,79,.45); transform: scale(.9); opacity: 1; }
+                          100% { box-shadow: 0 0 0 24px rgba(45,122,79,0); transform: scale(1.4); opacity: 0; } }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="payment-mock.jsx"></script>
+  <script type="text/babel" src="payment-v1-express.jsx"></script>
+  <script type="text/babel" src="payment-v2-qrhero.jsx"></script>
+  <script type="text/babel" src="payment-v3-stack.jsx"></script>
+  <script type="text/babel" src="payment-v4-compact.jsx"></script>
+
+  <script type="text/babel">
+    const W = 1280, H = 860;
+
+    function App() {
+      return (
+        <DesignCanvas>
+          <DCSection id="overview" title="Payment Details · 4 directions"
+            subtitle="POS tablet 1280×860 · Optimized for ≤ 30s checkout · Drag to reorder · Click ⛶ to focus">
+            <DCArtboard id="v1" label="V1 · Express Tender — refined familiar"
+              width={W} height={H}>
+              <PaymentV1Express />
+            </DCArtboard>
+
+            <DCArtboard id="v2" label="V2 · QR Hero — PayNow first"
+              width={W} height={H}>
+              <PaymentV2QRHero />
+            </DCArtboard>
+
+            <DCArtboard id="v3" label="V3 · Method Stack — picker → subflow ★ recommended"
+              width={W} height={H}>
+              <PaymentV3Stack />
+            </DCArtboard>
+
+            <DCArtboard id="v4" label="V4 · Compact — the speed champion ★ recommended"
+              width={W} height={H}>
+              <PaymentV4Compact />
+            </DCArtboard>
+          </DCSection>
+
+          <DCPostIt x={40} y={60} width={300}>
+            <strong>Recommendation:</strong> for &lt;30s festival-day checkout, lean toward <strong>V4 Compact</strong> (zero context-switching, everything visible) for power cashiers, or <strong>V3 Method Stack</strong> for new staff (larger targets, optimized per-method subflow). V1 is the safe refresh of your existing layout; V2 is right if PayNow is &gt;70% of volume.
+          </DCPostIt>
+
+          <DCPostIt x={40} y={300} width={300} color="#dff3e6">
+            <strong>What changed vs. your screenshot:</strong>
+            <ul style={{margin:'6px 0 0 16px', padding: 0}}>
+              <li>Bilingual labels everywhere (no toggle hunting)</li>
+              <li>Quick-tender chips → 1 tap for cash</li>
+              <li>Live change calculator</li>
+              <li>Hold / Split / Coupon / Discount surfaced</li>
+              <li>F1–F3 keyboard shortcuts for methods</li>
+              <li>Receipt destination chosen at point-of-charge</li>
+            </ul>
+          </DCPostIt>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
