@@ -1,13 +1,15 @@
 import { I } from '../icons.jsx';
 import { UOMS, DEDS } from '../data.js';
+import { useLang } from '../i18n.jsx';
 
 export function Accordion({ accordion, setAccordion, uom, setUom, uomObj, ded, setDed, dedObj }) {
+  const { lang } = useLang();
   return (
     <div className="t2-acc">
       <AccordionRow
-        label="UOM"
-        labelCn="计量单位"
-        valueLabel={`${uomObj.en} · ${uomObj.cn}`}
+        label={lang === 'en' ? 'UOM' : '计量单位'}
+        labelCn={lang === 'en' ? '计量单位' : 'UOM'}
+        valueLabel={lang === 'en' ? `${uomObj.en} · ${uomObj.cn}` : `${uomObj.cn} · ${uomObj.en}`}
         valueDefault={uomObj.default}
         open={accordion.uom}
         onToggle={() => setAccordion(a => ({ ...a, uom: !a.uom }))}
@@ -20,9 +22,10 @@ export function Accordion({ accordion, setAccordion, uom, setUom, uomObj, ded, s
               onClick={() => setUom(u.id)}
             >
               <div className="t2-acc-opt-name">
-                {u.en}<span className="t2-acc-opt-cn">{u.cn}</span>
+                {lang === 'en' ? u.en : u.cn}
+                <span className="t2-acc-opt-cn">{lang === 'en' ? u.cn : u.en}</span>
               </div>
-              <div className="t2-acc-opt-hint">{u.hint}</div>
+              <div className="t2-acc-opt-hint">{lang === 'en' ? u.hint : (u.hintCn || u.hint)}</div>
               {u.default && <span className="t2-acc-opt-tag t2-acc-opt-tag-default">DEFAULT</span>}
               {u.mostUsed && <span className="t2-acc-opt-tag">MOST USED</span>}
             </button>
@@ -30,9 +33,9 @@ export function Accordion({ accordion, setAccordion, uom, setUom, uomObj, ded, s
         </div>
       </AccordionRow>
       <AccordionRow
-        label="Dedication"
-        labelCn="供奉对象"
-        valueLabel={`${dedObj.en} · ${dedObj.cn}`}
+        label={lang === 'en' ? 'Dedication' : '供奉对象'}
+        labelCn={lang === 'en' ? '供奉对象' : 'Dedication'}
+        valueLabel={lang === 'en' ? `${dedObj.en} · ${dedObj.cn}` : `${dedObj.cn} · ${dedObj.en}`}
         valueDefault={dedObj.default}
         open={accordion.ded}
         onToggle={() => setAccordion(a => ({ ...a, ded: !a.ded }))}
@@ -45,9 +48,10 @@ export function Accordion({ accordion, setAccordion, uom, setUom, uomObj, ded, s
               onClick={() => setDed(d.id)}
             >
               <div className="t2-acc-opt-name">
-                {d.en}<span className="t2-acc-opt-cn">{d.cn}</span>
+                {lang === 'en' ? d.en : d.cn}
+                <span className="t2-acc-opt-cn">{lang === 'en' ? d.cn : d.en}</span>
               </div>
-              <div className="t2-acc-opt-hint">{d.hint}</div>
+              <div className="t2-acc-opt-hint">{lang === 'en' ? d.hint : (d.hintCn || d.hint)}</div>
               {d.default && <span className="t2-acc-opt-tag t2-acc-opt-tag-default">DEFAULT</span>}
               {d.mostUsed && !d.default && <span className="t2-acc-opt-tag">MOST USED</span>}
             </button>

@@ -2,9 +2,10 @@ import {
   fmt, fmtBig, Card, Icon, NumKey, PrimaryButton, SectionTitle, PaymentHeader,
 } from './primitives.jsx';
 
-export function PaymentV4Compact({ order, totals, onBack }) {
+export function PaymentV4Compact({ order, totals, onBack, onConfirm }) {
   const tendered = Math.max(order.suggestedTender ?? 400, totals.total);
   const change = tendered - totals.total;
+  const charge = () => onConfirm?.({ method: 'cash', methodCn: '现金', tendered, change });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--surface)' }}>
       <PaymentHeader order={order} onBack={onBack} />
@@ -128,7 +129,7 @@ export function PaymentV4Compact({ order, totals, onBack }) {
                 </div>
               </Card>
 
-              <PrimaryButton size="xl" icon="check-circle" style={{ width: '100%' }}>
+              <PrimaryButton size="xl" icon="check-circle" style={{ width: '100%' }} onClick={charge}>
                 Charge {fmt(tendered)}
               </PrimaryButton>
             </div>

@@ -355,7 +355,7 @@ button, .clickable { touch-action: manipulation; }
   border: 1.5px solid var(--line);
   border-radius: 14px;
   text-align: left;
-  min-height: 130px;
+  min-height: 160px;
   transition: all .12s ease;
 }
 .t2-card:hover { border-color: var(--ink); transform: translateY(-1px); }
@@ -363,6 +363,14 @@ button, .clickable { touch-action: manipulation; }
   background: var(--primary-soft);
   border-color: var(--primary);
 }
+.t2-card-head { display: flex; align-items: center; justify-content: space-between; }
+.t2-card-thumb {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--surface-2);
+  display: grid; place-items: center;
+  font-size: 22px; line-height: 1;
+}
+.t2-card-in .t2-card-thumb { background: rgba(255,255,255,.6); }
 .t2-card-sku {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 10px; font-weight: 700; color: var(--ink-3);
@@ -370,9 +378,14 @@ button, .clickable { touch-action: manipulation; }
 .t2-card-cn {
   font-family: "Noto Sans SC", sans-serif;
   font-size: 17px; font-weight: 700; line-height: 1.15;
+  margin-top: 4px;
 }
 .t2-card-en {
   font-size: 12px; color: var(--ink-3); font-weight: 600;
+}
+.t2-card-desc {
+  font-size: 11px; color: var(--ink-3); font-weight: 500;
+  line-height: 1.35;
   flex: 1;
 }
 .t2-card-foot {
@@ -423,6 +436,74 @@ button, .clickable { touch-action: manipulation; }
   color: var(--danger);
   display: grid; place-items: center;
 }
+
+.t2-cart-customer {
+  margin: 12px 18px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  display: flex; align-items: center; gap: 10px;
+}
+.t2-cart-customer-av {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--primary); color: #fff;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 13px;
+}
+.t2-cart-customer-info { flex: 1; min-width: 0; }
+.t2-cart-customer-n { font-weight: 800; font-size: 14px; color: var(--primary-deep); }
+.t2-cart-customer-n span { font-family: "Noto Sans SC", sans-serif; font-weight: 600; }
+.t2-cart-customer-m { font-size: 11px; color: var(--ink-3); font-weight: 600; margin-top: 1px; }
+
+.t2-cart-orderdate { padding: 8px 18px 0; }
+.t2-cart-orderdate .t2-li-field span { color: var(--ink-3); }
+.t2-cart-orderdate input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  font-size: 13px; font-weight: 600;
+}
+
+.t2-li-mode {
+  font-size: 9px; font-weight: 800; letter-spacing: .06em;
+  padding: 1px 5px; border-radius: 4px;
+}
+.t2-li-mode-outright { background: var(--surface);   color: var(--ink-3); }
+.t2-li-mode-donate   { background: var(--accent-soft); color: #8B6622; }
+.t2-li-donate-input {
+  display: inline-flex; align-items: center;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 9px; padding: 0 8px; height: 32px;
+  font-weight: 800;
+}
+.t2-li-donate-input span { color: var(--ink-3); margin-right: 4px; }
+.t2-li-donate-input input {
+  width: 70px; border: none; outline: none; background: transparent;
+  font-weight: 800; font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.t2-li-modeswitch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-bottom: 6px;
+}
+.t2-li-modebtn {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 8px 10px; border-radius: 9px;
+  border: 1.5px solid var(--line); background: #fff;
+  font-weight: 700; font-size: 12px; color: var(--ink);
+  text-align: left; line-height: 1.25;
+}
+.t2-li-modebtn span {
+  font-weight: 600; font-size: 10px; color: var(--ink-3);
+  margin-top: 2px;
+}
+.t2-li-modebtn-on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-deep);
+}
+.t2-li-modebtn-on span { color: var(--primary-deep); }
 
 .t2-cart-event {
   margin: 12px 18px;
@@ -688,6 +769,229 @@ button, .clickable { touch-action: manipulation; }
 .t2-modal-actions {
   padding: 16px 22px;
   background: var(--surface-2);
-  display: flex; gap: 8px; justify-content: flex-end;
+  display: flex; gap: 8px; justify-content: flex-end; align-items: center;
 }
 .t2-modal-actions .t2-btn { padding: 12px 18px; }
+
+.t2-modal-md { width: 560px; }
+
+/* CUSTOMER + DONATION MODALS */
+.t2-cust-body, .t2-don-body {
+  padding: 18px 22px;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+}
+.t2-cust-row { display: flex; gap: 10px; }
+.t2-cust-match {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid #BBD9C4;
+}
+.t2-cust-body select, .t2-don-body select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  font-size: 13px; font-weight: 600;
+}
+.t2-cust-body input, .t2-don-body input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  font-size: 14px; font-weight: 600;
+}
+.t2-cust-body input:focus, .t2-don-body input:focus,
+.t2-cust-body select:focus, .t2-don-body select:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+.t2-cust-member {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 13px;
+  padding: 8px 0;
+}
+.t2-cust-member small { font-weight: 500; color: var(--ink-3); }
+
+/* DONATION-specific */
+.t2-don-section { display: flex; flex-direction: column; gap: 8px; }
+.t2-don-label {
+  font-size: 12px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.t2-don-anon {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 700; font-size: 11px; color: var(--ink-3);
+  text-transform: none; letter-spacing: 0;
+}
+.t2-don-purposes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.t2-don-purpose {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 8px 10px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fff;
+  font-weight: 700; font-size: 12px; color: var(--ink);
+  text-align: left; line-height: 1.2;
+}
+.t2-don-purpose small { font-family: "Noto Sans SC", sans-serif; font-size: 11px; color: var(--ink-3); margin-top: 2px; font-weight: 600; }
+.t2-don-purpose-on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-deep);
+}
+.t2-don-purpose-on small { color: var(--primary-deep); }
+
+.t2-don-amounts { display: flex; gap: 8px; flex-wrap: wrap; }
+.t2-don-amt {
+  height: 44px; padding: 0 16px; border-radius: 10px;
+  background: #fff; border: 1.5px solid var(--line);
+  font-weight: 800; font-size: 15px; color: var(--ink);
+  cursor: pointer;
+}
+.t2-don-amt-on {
+  background: var(--ink); color: #fff; border-color: var(--ink);
+}
+.t2-don-amt-custom {
+  display: inline-flex; align-items: center;
+  height: 44px; padding: 0 12px;
+  border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+  flex: 1; min-width: 120px;
+}
+.t2-don-amt-custom span { color: var(--ink-3); margin-right: 6px; font-weight: 800; }
+.t2-don-amt-custom input {
+  border: none; outline: none; background: transparent;
+  font-size: 15px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+.t2-don-amt-custom.t2-don-amt-on { border-color: var(--ink); }
+
+.t2-don-fields { display: flex; flex-direction: column; gap: 10px; }
+
+/* RECEIPT */
+.t2-receipt-bg {
+  position: fixed; inset: 0;
+  background: linear-gradient(180deg, #1F3329 0%, #14201A 100%);
+  display: grid; place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  z-index: 100;
+}
+.t2-receipt {
+  width: 720px; max-width: 100%;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.6);
+  display: flex; flex-direction: column;
+}
+.t2-receipt-head {
+  background: linear-gradient(180deg, #2D7A4F 0%, #1F5D3A 100%);
+  color: #fff;
+  padding: 28px 28px 24px;
+  text-align: center;
+}
+.t2-receipt-mark { display: flex; justify-content: center; margin-bottom: 10px; }
+.t2-receipt-mark-ring {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  display: grid; place-items: center;
+  border: 2px solid rgba(255,255,255,.4);
+  color: #fff;
+}
+.t2-receipt-mark-ring svg { width: 32px; height: 32px; }
+.t2-receipt-htitle { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.t2-receipt-hsub { font-size: 13px; opacity: .85; margin-top: 4px; font-weight: 600; }
+
+.t2-receipt-body { padding: 22px 28px; display: flex; flex-direction: column; gap: 14px; }
+
+.t2-receipt-temple {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line-2);
+}
+.t2-receipt-logo {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, #2D7A4F, #1F5D3A);
+  color: #fff; font-weight: 800; font-size: 22px;
+  display: grid; place-items: center;
+  font-family: "Noto Sans SC", sans-serif;
+}
+.t2-receipt-temple-en { font-weight: 800; font-size: 16px; }
+.t2-receipt-temple-addr { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+
+.t2-receipt-block {
+  display: grid; grid-template-columns: 130px 1fr; gap: 10px;
+  font-size: 13px;
+}
+.t2-receipt-block-l { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+.t2-receipt-block-v { font-weight: 700; }
+.t2-receipt-block-s { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+
+.t2-receipt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.t2-receipt-table th {
+  text-align: left;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-3);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.t2-receipt-table td {
+  padding: 8px;
+  border-bottom: 1px dashed var(--line);
+  vertical-align: top;
+}
+.t2-receipt-meta { font-size: 11px; color: var(--ink-3); margin-top: 1px; font-weight: 600; }
+
+.t2-receipt-remarks {
+  padding: 10px 12px;
+  background: var(--surface-2); border-radius: 10px;
+  font-size: 12px; color: var(--ink-2);
+}
+
+.t2-receipt-totals { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.t2-receipt-totals > div {
+  display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); font-weight: 600;
+}
+.t2-receipt-totals .num { color: var(--ink); font-weight: 800; }
+.t2-receipt-totals-grand {
+  font-size: 16px !important; color: var(--ink) !important; font-weight: 800;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.t2-receipt-totals-grand .num { font-size: 22px; }
+.t2-receipt-change {
+  background: var(--accent-soft); color: #5A3F0F !important;
+  padding: 8px 12px; border-radius: 10px; margin-top: 4px;
+  font-size: 14px !important; font-weight: 800 !important;
+}
+.t2-receipt-change .num { color: #5A3F0F !important; font-size: 18px; }
+
+.t2-receipt-footnote {
+  font-size: 11px; color: var(--ink-3); text-align: center; font-weight: 600;
+  border-top: 1px dashed var(--line-2);
+  padding-top: 12px; margin-top: 4px;
+  font-family: "Noto Sans SC", sans-serif;
+}
+
+.t2-receipt-actions {
+  padding: 16px 22px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--line);
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap;
+}
+.t2-receipt-dest { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.t2-receipt-dest > span { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.t2-receipt-dest button {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 8px 12px; border-radius: 9px;
+  border: 1.5px solid var(--line); background: #fff;
+  font-weight: 700; font-size: 13px; color: var(--ink-2);
+}
+.t2-receipt-dest button.on {
+  background: var(--ink); color: #fff; border-color: var(--ink);
+}
+.t2-receipt-actions .t2-btn-primary { padding: 14px 22px; font-size: 15px; }

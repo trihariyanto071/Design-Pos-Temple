@@ -31,39 +31,40 @@ function inferCeremony(event) {
   };
 }
 
-export function buildPaymentOrder({ orderId, cart, event, orderRemarks }) {
+export function buildPaymentOrder({ orderId, cart, event, orderRemarks, customer }) {
   const items = cart.map(it => ({
     sku: it.sku,
     nameZh: it.cn,
     nameEn: it.en,
     dedication: it.dedicationName?.trim() || '—',
     qty: it.qty,
-    price: it.price,
+    price: it.mode === 'donate' ? (Number(it.donateAmount) || 0) : it.price,
     uom: uomLabel(it.uom),
   }));
 
   const sub = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const fees = []; // hook for member discounts, coupons, etc.
+  const memberDiscount = customer?.member && sub > 0 ? -10 : 0;
+  const fees = memberDiscount ? [{ label: 'Member discount · 会员折扣', value: memberDiscount }] : [];
   const tax = 0;
-  const totals = {
-    sub,
-    fees: fees.reduce((s, f) => s + f.value, 0),
-    tax,
-    total: sub + fees.reduce((s, f) => s + f.value, 0) + tax,
-  };
+  const total = sub + fees.reduce((s, f) => s + f.value, 0) + tax;
+  const totals = { sub, fees: fees.reduce((s, f) => s + f.value, 0), tax, total };
+
+  const cust = customer
+    ? { name: customer.name, nameZh: customer.nameZh || '—', initials: customer.initials, phone: `${customer.dial} ${customer.phone}`, email: customer.email || '—', member: customer.member }
+    : FALLBACK_CUSTOMER;
 
   return {
     order: {
       id: orderId,
       cashier: 'officer.tan',
       station: 'Counter A',
-      customer: FALLBACK_CUSTOMER,
+      customer: cust,
       ceremony: inferCeremony(event),
       items,
       fees,
       tax,
       remarks: orderRemarks || '',
-      suggestedTender: nextRoundTender(totals.total),
+      suggestedTender: nextRoundTender(total),
     },
     totals,
   };

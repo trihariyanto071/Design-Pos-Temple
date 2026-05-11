@@ -11,7 +11,7 @@ const VARIATIONS = [
   { id: 'v2', label: 'V2 · QR Hero',     hint: 'PayNow first',         Cmp: PaymentV2QRHero },
 ];
 
-export function PaymentScreen({ order, totals, onBack }) {
+export function PaymentScreen({ order, totals, onBack, onConfirm }) {
   const [active, setActive] = useState('v4');
   const Cmp = VARIATIONS.find(v => v.id === active).Cmp;
 
@@ -52,7 +52,7 @@ export function PaymentScreen({ order, totals, onBack }) {
       </div>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <Cmp order={order} totals={totals} onBack={onBack} />
+        <Cmp order={order} totals={totals} onBack={onBack} onConfirm={onConfirm} />
       </div>
     </div>
   );

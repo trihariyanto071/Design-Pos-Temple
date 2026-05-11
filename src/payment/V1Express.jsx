@@ -3,9 +3,10 @@ import {
   ChipTender, NumKey, PrimaryButton, OrderSummary, SectionTitle, PaymentHeader,
 } from './primitives.jsx';
 
-export function PaymentV1Express({ order, totals, onBack }) {
+export function PaymentV1Express({ order, totals, onBack, onConfirm }) {
   const tendered = Math.max(order.suggestedTender ?? 200, totals.total);
   const change = tendered - totals.total;
+  const charge = () => onConfirm?.({ method: 'cash', methodCn: '现金', tendered, change });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--surface)' }}>
       <PaymentHeader order={order} onBack={onBack} />
@@ -101,7 +102,7 @@ export function PaymentV1Express({ order, totals, onBack }) {
                 <PrimaryButton tone="ghost" size="md" icon="pause" style={{ flex: 1 }}>Hold · 暂存</PrimaryButton>
                 <PrimaryButton tone="ghost" size="md" icon="split" style={{ flex: 1 }}>Split · 分单</PrimaryButton>
               </div>
-              <PrimaryButton size="xl" icon="check-circle">
+              <PrimaryButton size="xl" icon="check-circle" onClick={charge}>
                 Confirm · {fmt(tendered)} →
               </PrimaryButton>
             </div>

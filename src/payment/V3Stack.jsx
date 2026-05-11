@@ -3,7 +3,8 @@ import {
   PrimaryButton, SectionTitle, PaymentHeader,
 } from './primitives.jsx';
 
-export function PaymentV3Stack({ order, totals, onBack }) {
+export function PaymentV3Stack({ order, totals, onBack, onConfirm }) {
+  const charge = () => onConfirm?.({ method: 'card', methodCn: '信用卡', tendered: totals.total, change: 0 });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--surface)' }}>
       <PaymentHeader order={order} onBack={onBack}>
@@ -120,6 +121,7 @@ export function PaymentV3Stack({ order, totals, onBack }) {
                 background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 13,
                 display: 'inline-flex', alignItems: 'center', gap: 6,
               }}><Icon name="edit" size={14} /> Manual entry</button>
+              <PrimaryButton size="md" icon="check-circle" onClick={charge}>Approved · {fmt(totals.total)}</PrimaryButton>
             </div>
           </div>
         </Card>

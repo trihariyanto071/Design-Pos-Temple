@@ -3,7 +3,8 @@ import {
   PrimaryButton, OrderSummary, PaymentHeader,
 } from './primitives.jsx';
 
-export function PaymentV2QRHero({ order, totals, onBack }) {
+export function PaymentV2QRHero({ order, totals, onBack, onConfirm }) {
+  const charge = () => onConfirm?.({ method: 'paynow', methodCn: '扫码', tendered: totals.total, change: 0 });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--surface)' }}>
       <PaymentHeader order={order} onBack={onBack} />
@@ -140,7 +141,7 @@ export function PaymentV2QRHero({ order, totals, onBack }) {
           <div style={{ padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr 1.4fr', gap: 10, borderTop: '1px solid var(--line)' }}>
             <PrimaryButton tone="ghost" size="md" icon="pause">Hold · 暂存</PrimaryButton>
             <PrimaryButton tone="ghost" size="md" icon="receipt">Manual confirm</PrimaryButton>
-            <PrimaryButton size="md" tone="dark" icon="check-circle">Auto-detect on</PrimaryButton>
+            <PrimaryButton size="md" tone="dark" icon="check-circle" onClick={charge}>Confirm received</PrimaryButton>
           </div>
         </Card>
       </div>
